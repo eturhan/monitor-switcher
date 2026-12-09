@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+profiles.json
+profiles.json.tmp
+profiles.json.lock
+monitors.json
+monitors.json.tmp
