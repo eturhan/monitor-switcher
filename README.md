@@ -2,6 +2,8 @@
 
 A Windows 11 system tray app built with .NET 10 and WPF. Each profile specifies which monitors stay on and which one Windows uses as the primary monitor.
 
+![Monitor Switcher showing a two-monitor profile, with the center display selected as primary](docs/monitor-switcher.png)
+
 ## Usage
 
 1. Enable all the monitors you want to use in Windows, then open `MonitorSwitcher.exe`.
