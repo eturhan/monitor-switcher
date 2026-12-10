@@ -6,14 +6,16 @@ namespace MonitorSwitcher;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
+        bool startInTray = args.Contains(StartupRegistration.LaunchArgument, StringComparer.OrdinalIgnoreCase);
         using var showSettings = new EventWaitHandle(false, EventResetMode.AutoReset,
             @"Local\MonitorSwitcher.ShowSettings");
         using var instance = new Mutex(true, @"Local\MonitorSwitcher", out bool firstInstance);
         if (!firstInstance)
         {
-            showSettings.Set();
+            if (!startInTray)
+                showSettings.Set();
             return;
         }
 
@@ -21,7 +23,7 @@ internal static class Program
         System.Windows.Forms.Application.EnableVisualStyles();
         var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         using var tray = new TrayApplication(new ProfileStore(ProfileStore.DefaultFolder));
-        application.Startup += (_, _) => tray.Initialize();
+        application.Startup += (_, _) => tray.Initialize(startInTray);
         var activation = ThreadPool.RegisterWaitForSingleObject(showSettings,
             (_, _) => application.Dispatcher.BeginInvoke(() => tray.OpenSettings()),
             null, Timeout.Infinite, executeOnlyOnce: false);

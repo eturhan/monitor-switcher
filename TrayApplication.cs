@@ -13,6 +13,7 @@ internal sealed class TrayApplication(ProfileStore profileStore) : IDisposable
     private readonly ContextMenuStrip menu = new();
     private readonly ToolStripMenuItem profilesItem = new("Profiles");
     private readonly ToolStripMenuItem restoreItem = new("Restore previous Windows layout");
+    private readonly ToolStripMenuItem startupItem = new("Start with Windows");
     private readonly ToolStripMenuItem exitWithoutRestoring = new("Exit without restoring");
     private ProfileSettings Profiles => profileStore.Settings ?? ProfileSettings.Empty;
     private DisplayConfiguration? originalLayout;
@@ -20,12 +21,15 @@ internal sealed class TrayApplication(ProfileStore profileStore) : IDisposable
     private ProfileWindow? settings;
     private bool exitRestoreFailed;
 
-    internal void Initialize()
+    internal void Initialize(bool startInTray)
     {
         menu.Items.Add(profilesItem);
         restoreItem.Click += (_, _) => RunDisplayAction(Restore);
         menu.Items.Add(restoreItem);
         menu.Items.Add("Manage profiles…", null, (_, _) => OpenSettings());
+        startupItem.Click += (_, _) => ToggleStartup();
+        menu.Items.Add(startupItem);
+        menu.Opening += (_, _) => UpdateStartupItem();
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Quit());
         exitWithoutRestoring.Click += (_, _) => QuitWithoutRestoring();
@@ -41,7 +45,40 @@ internal sealed class TrayApplication(ProfileStore profileStore) : IDisposable
         TryLoadProfiles();
         UpdateTray();
         tray.Visible = true;
-        OpenSettings();
+        if (!startInTray)
+            OpenSettings();
+    }
+
+    private void UpdateStartupItem()
+    {
+        try
+        {
+            startupItem.Checked = StartupRegistration.IsEnabled();
+            startupItem.Enabled = true;
+        }
+        catch (Exception ex) when (StartupRegistration.IsRegistryError(ex))
+        {
+            startupItem.Checked = false;
+            startupItem.Enabled = false;
+        }
+    }
+
+    private void ToggleStartup()
+    {
+        try
+        {
+            StartupRegistration.SetEnabled(!StartupRegistration.IsEnabled());
+        }
+        catch (InvalidOperationException ex)
+        {
+            ReportError(ex.Message);
+        }
+        catch (Exception ex) when (StartupRegistration.IsRegistryError(ex))
+        {
+            ReportError("Could not change the Windows startup setting.");
+        }
+
+        UpdateStartupItem();
     }
 
     private bool TryLoadProfiles()

@@ -14,6 +14,8 @@ A Windows 11 system tray app built with .NET 10 and WPF. Each profile specifies 
 
 If the icon is hidden, drag it from the overflow area onto the taskbar. The app keeps running in the tray after you close the window. Double-click `MonitorSwitcher.exe` again or choose **Manage profiles** from the tray menu to reopen it. **Restore previous Windows layout** and **Exit** both restore the layout that was active before you switched profiles.
 
+To launch Monitor Switcher when you sign in, right-click the tray icon and enable **Start with Windows**. It opens in the tray and waits for you to choose a profile. Use the same menu item to turn startup off.
+
 If an earlier monitor is disconnected and **Exit** cannot restore the layout, choose **Exit without restoring** from the tray to keep the current layout and close the app. Unavailable monitors stay selected in saved profiles until you clear their cards. If the app cannot load its profile file, use **Refresh** to retry before editing profiles.
 
 Windows disables video output to monitors that are turned off. Depending on their settings, those monitors may enter standby when the signal stops. If the app is force-closed, you can re-enable your monitors in Windows display settings. [Windows display configuration API](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setdisplayconfig)
